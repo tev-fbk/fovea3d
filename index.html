@@ -37,16 +37,18 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .navlinks a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;padding:8px 12px;border-radius:8px;white-space:nowrap}
 .navlinks a:hover{background:var(--tint);color:var(--acc)}
 
-.hero{text-align:center;padding-top:clamp(36px,5vw,64px);padding-bottom:clamp(24px,3vw,36px)}
-.mark{width:clamp(72px,9vw,112px);height:auto;display:block;margin:0 auto 6px}
-h1{font-size:clamp(46px,7vw,84px);font-weight:700;color:var(--acc)}
-.sub{font-family:Outfit,Inter,sans-serif;font-size:clamp(21px,2.6vw,32px);font-weight:500;line-height:1.2;margin:8px auto 0;max-width:22em}
-.authors{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;margin:28px auto 10px;max-width:900px;font-size:17px;font-weight:500}
+.hero{padding-top:clamp(32px,4.5vw,60px);padding-bottom:clamp(24px,3vw,36px)}
+.titlebar{display:flex;gap:clamp(14px,2vw,26px);align-items:center}
+.mark{width:clamp(64px,8vw,104px);height:auto;flex:none}
+h1{font-size:clamp(40px,6vw,68px);font-weight:700;color:var(--acc)}
+.sub{font-family:Outfit,Inter,sans-serif;font-size:clamp(20px,2.4vw,28px);font-weight:500;line-height:1.2;margin:6px 0 0}
+.authors{display:flex;flex-wrap:wrap;gap:4px 18px;margin:26px 0 8px;font-size:17px;font-weight:500}
 .authors span{white-space:nowrap}
+.authors .break{flex-basis:100%;height:0}
 sup{font-size:.66em;color:var(--soft);margin-left:1px}
-.affil{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;max-width:900px;margin:0 auto;color:var(--soft);font-size:14.5px}
+.affil{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--soft);font-size:14.5px}
 .affil span{white-space:nowrap}
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px;border:0;cursor:pointer;font-family:inherit}
 .btn svg{width:18px;height:18px;flex:none}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -63,7 +65,15 @@ figcaption{color:var(--soft);font-size:14.5px;margin-top:12px;line-height:1.55}
 .stat+.stat{padding-left:20px;border-left:1px solid var(--line)}
 .stat b{display:block;font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:clamp(30px,3.2vw,40px);line-height:1.05;letter-spacing:-.02em;color:var(--acc)}
 .stat span{display:block;margin-top:6px;font-size:15px;color:var(--soft)}
-.abstract p{font-size:17px;line-height:1.7}
+.abs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:clamp(28px,5vw,72px);align-items:start}
+.abs-side{position:sticky;top:84px}
+.tldr{font-family:Outfit,Inter,sans-serif;font-size:clamp(24px,2.5vw,32px);font-weight:500;line-height:1.22;letter-spacing:-.015em;margin:14px 0 18px}
+.tldr em{font-style:normal;color:var(--acc)}
+.abs-side .tags{display:flex;flex-wrap:wrap;gap:8px}
+.abs-side .tags span{font-size:13.5px;padding:5px 11px;border-radius:999px;background:var(--tint);color:var(--ink)}
+.abs-text p{font-size:17px;line-height:1.75;margin-bottom:16px}
+.abs-text p:first-child{font-size:19px;line-height:1.6;color:var(--ink)}
+.abs-text strong{font-weight:600;color:var(--ink);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 16%,transparent) 0)}
 
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:30px}
 .three p{font-size:15.5px;color:var(--soft)}
@@ -103,8 +113,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line);text-align:center}
 
 @media(max-width:960px){.results{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.pair,.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.teaser-full{display:none}.teaser-split{display:grid;gap:12px}.stats{grid-template-columns:minmax(0,1fr)}.stat,.stat+.stat{padding:14px 0 6px;border-left:0}.stat+.stat{border-top:1px solid var(--line)}}
+@media(max-width:820px){.pair,.three,.abs{grid-template-columns:minmax(0,1fr)}.abs{gap:8px}.abs-side{position:static}}
+@media(max-width:700px){.authors .break{display:none}.teaser-full{display:none}.teaser-split{display:grid;gap:12px}.stats{grid-template-columns:minmax(0,1fr)}.stat,.stat+.stat{padding:14px 0 6px;border-left:0}.stat+.stat{border-top:1px solid var(--line)}}
 @media(max-width:600px){nav{display:none}html{scroll-padding-top:8px}.results .card{padding:12px 8px}table{font-size:12.5px}th,td{padding:6px 3px}thead th{font-size:12.5px}thead small,td small{font-size:11px}td.bench{padding-left:6px}.authors{font-size:16px;gap:2px 14px}.affil{font-size:13.5px}.chartbox{height:260px}}
 </style>
 </head>
@@ -120,11 +130,15 @@ footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line);text-al
 
 <header class="band hero" id="top">
   <div class="wrap">
-    <img class="mark" src="static/img/logo.png" width="267" height="360" alt="Fovea3D mascot">
-    <h1>Fovea3D</h1>
-    <p class="sub">Where to spend scene tokens in 3D large multimodal models</p>
+    <div class="titlebar">
+      <img class="mark" src="static/img/logo.png" width="267" height="360" alt="Fovea3D mascot">
+      <div>
+        <h1>Fovea3D</h1>
+        <p class="sub">Where to spend scene tokens in 3D large multimodal models</p>
+      </div>
+    </div>
     <div class="authors">
-      <span>Guofeng Mei<sup>1</sup></span> <span>Qinfeng Xiao<sup>2</sup></span> <span>Wentao Qu<sup>3</sup></span> <span>Zanxi Ruan<sup>4</sup></span> <span>Chenhan Jiang<sup>5</sup></span> <span>Bo Yang<sup>2</sup></span> <span>Kit-lun Yick<sup>2</sup></span> <span>Marco Cristani<sup>4,6</sup></span> <span>Yiming Wang<sup>1</sup></span> <span>Fabio Poiesi<sup>1</sup></span>
+      <span>Guofeng Mei<sup>1</sup></span> <span>Qinfeng Xiao<sup>2</sup></span> <span>Wentao Qu<sup>3</sup></span> <span>Zanxi Ruan<sup>4</sup></span> <span>Chenhan Jiang<sup>5</sup></span> <i class="break"></i> <span>Bo Yang<sup>2</sup></span> <span>Kit-lun Yick<sup>2</sup></span> <span>Marco Cristani<sup>4,6</sup></span> <span>Yiming Wang<sup>1</sup></span> <span>Fabio Poiesi<sup>1</sup></span>
     </div>
     <div class="affil">
       <span><sup>1</sup>Fondazione Bruno Kessler</span> <span><sup>2</sup>Hong Kong Polytechnic University</span> <span><sup>3</sup>Nanjing University of Science and Technology</span> <span><sup>4</sup>University of Verona</span> <span><sup>5</sup>Hong Kong University of Science and Technology</span> <span><sup>6</sup>Reykjavík University</span>
@@ -154,11 +168,17 @@ footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line);text-al
 </section>
 
 <section class="band" id="abstract">
-  <div class="narrow abstract">
-    <h2>Abstract</h2>
-    <p>3D large multimodal models compress dense point clouds into a limited number of scene tokens. Geometry- and objectness-based tokenizers allocate these tokens independently of the instruction, although different instructions require detail in different regions.</p>
-    <p>Inspired by foveal vision, we introduce Fovea3D, an instruction-conditioned scene tokenizer that preserves fine detail in relevant regions while retaining the surrounding scene as coarse context. A lightweight steering stream estimates region relevance from the instruction and frozen multiscale 3D features. This relevance guides the merging of whole superpoints along a Hilbert curve, adapting the spatial extent of scene tokens to the instruction within a fixed budget. During training, object annotations supervise both relevance prediction and the language model's attention to tokens containing the related objects, with targets computed from the superpoints grouped into each token.</p>
-    <p>Experiments on six benchmarks show that Fovea3D achieves superior performance in referring segmentation, dense captioning, and question answering. Detailed ablations validate the efficacy of our designs, demonstrating that under a fixed token budget, Fovea3D retains more instruction-relevant scene information, with gains widening as the budget shrinks.</p>
+  <div class="wrap abs">
+    <div class="abs-side">
+      <h2>Abstract</h2>
+      <p class="tldr">Let the instruction decide where the scene tokens go: <em>fine where it matters, coarse everywhere else</em>, within the same budget.</p>
+      <div class="tags"><span>3D LMMs</span><span>scene tokenization</span><span>foveation</span><span>grounding</span></div>
+    </div>
+    <div class="abs-text">
+      <p>3D large multimodal models compress dense point clouds into a limited number of scene tokens. Geometry- and objectness-based tokenizers allocate these tokens <strong>independently of the instruction</strong>, although different instructions require detail in different regions.</p>
+      <p>Inspired by foveal vision, we introduce Fovea3D, an <strong>instruction-conditioned scene tokenizer</strong> that preserves fine detail in relevant regions while retaining the surrounding scene as coarse context. A lightweight <strong>steering stream</strong> estimates region relevance from the instruction and frozen multiscale 3D features. This relevance guides the <strong>merging of whole superpoints along a Hilbert curve</strong>, adapting the spatial extent of scene tokens to the instruction within a fixed budget. During training, object annotations supervise both <strong>relevance prediction and the language model's attention</strong> to tokens containing the related objects, with targets computed from the superpoints grouped into each token.</p>
+      <p>Experiments on six benchmarks show that Fovea3D achieves superior performance in referring segmentation, dense captioning, and question answering. Detailed ablations validate the efficacy of our designs, demonstrating that under a fixed token budget, Fovea3D retains more instruction-relevant scene information, with <strong>gains widening as the budget shrinks</strong>.</p>
+    </div>
   </div>
 </section>
 
