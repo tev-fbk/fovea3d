@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fovea3D</title>
+<meta name="description" content="Fovea3D: an instruction-conditioned scene tokenizer for 3D large multimodal models that keeps fine detail where the instruction needs it and coarse context elsewhere, within a fixed token budget.">
+<meta property="og:title" content="Fovea3D: Where to spend scene tokens in 3D large multimodal models">
+<meta property="og:description" content="Instruction-conditioned scene tokens for 3D LMMs: fine detail where the instruction needs it, coarse context elsewhere, within a fixed budget.">
+<meta property="og:url" content="https://gfmei.github.io/fovea3d/">
+<meta property="og:image" content="https://gfmei.github.io/fovea3d/static/img/teaser_og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="static/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121019);--ink:light-dark(#18152a,#ece9f5);--soft:light-dark(#57526b,#b3adc6);--line:light-dark(#e4e0ee,#2c2740);--tint:light-dark(#f1edfb,#1c1829);--acc:light-dark(#c93366,#ff79a3);--qwen:light-dark(#1f5fc9,#7fb0ff);--seg:light-dark(#22893d,#5fd27e);--cap:light-dark(#2f6fd6,#7fb0ff);--qa:light-dark(#7d4ab8,#c29bf0);--plate:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:600;margin-bottom:14px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:var(--acc)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.tint{background:var(--tint)}
+.hero{padding-bottom:24px}
+.titlebar{display:flex;gap:clamp(14px,2vw,26px);align-items:center}
+.mark{width:clamp(64px,8vw,104px);height:auto;flex:none}
+h1{font-size:clamp(40px,6vw,68px);font-weight:700;color:var(--acc)}
+.sub{font-family:Outfit,Inter,sans-serif;font-size:clamp(20px,2.4vw,28px);font-weight:500;line-height:1.2;margin:6px 0 0;letter-spacing:-.01em}
+.authors{margin:26px 0 4px;font-size:17px;font-weight:500;line-height:1.75}
+.authors span{white-space:nowrap;margin-right:14px}
+sup{font-size:.68em;color:var(--soft);margin-left:1px}
+.affil{color:var(--soft);font-size:14.5px;line-height:1.7}
+.affil span{white-space:nowrap;margin-right:14px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:hover{background:var(--acc);color:#fff;box-shadow:none}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.plate{background:var(--plate);border-radius:14px;padding:clamp(8px,1.4vw,18px);border:1px solid var(--line)}
+.plate img{display:block;width:100%;height:auto}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figcaption{color:var(--soft);font-size:14.5px;margin-top:10px;line-height:1.5}
+.teaser img{min-width:760px}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.facts{display:grid;gap:12px}
+.fact{border-left:3px solid var(--acc);padding:4px 0 4px 16px}
+.fact b{display:block;font-family:Outfit,Inter,sans-serif;font-size:clamp(28px,3vw,38px);line-height:1.05;letter-spacing:-.02em;color:var(--acc)}
+.fact span{font-size:15px;color:var(--soft)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:26px}
+.three p{font-size:15.5px}
+.step{font-family:Outfit,Inter,sans-serif;font-weight:600;color:var(--acc);font-size:15px;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:10px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+thead th{font-weight:600;font-size:14px;vertical-align:bottom}
+thead tr:first-child th{border-bottom:0;padding-bottom:0}
+.t-seg{color:var(--seg)}.t-cap{color:var(--cap)}.t-qa{color:var(--qa)}
+.metric{display:block;font-weight:500;color:var(--soft);font-size:12.5px}
+tr.ours td{background:color-mix(in srgb,var(--acc) 9%,transparent);font-weight:600}
+td.best{color:var(--acc)}
+.note{font-size:13.5px;color:var(--soft);margin-top:10px}
+.chartbox{position:relative;height:360px}
+.chartbox svg{position:absolute;inset:0;width:100%;height:100%}
+.chartbox text{font:13.5px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px)}
+video{display:block;width:100%;height:auto;border-radius:14px;background:#0c0b12}
+pre{background:var(--tint);border-radius:12px;padding:16px 18px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;margin:0}
+.bibhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bibhead h2{margin:0}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.cols,.pair{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.chartbox{height:300px}.authors{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div class="titlebar">
+      <img class="mark" src="static/img/logo.png" alt="Fovea3D mascot">
+      <div>
+        <h1>Fovea3D</h1>
+        <p class="sub">Where to spend scene tokens in 3D large multimodal models</p>
+      </div>
+    </div>
+    <p class="authors">
+      <span>Guofeng Mei<sup>1</sup></span><span>Qinfeng Xiao<sup>2</sup></span><span>Wentao Qu<sup>3</sup></span><span>Zanxi Ruan<sup>4</sup></span><span>Chenhan Jiang<sup>5</sup></span><span>Bo Yang<sup>6</sup></span><span>Kit-lun Yick<sup>6</sup></span><span>Marco Cristani<sup>4,7</sup></span><span>Yiming Wang<sup>1</sup></span><span>Fabio Poiesi<sup>1</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>Fondazione Bruno Kessler</span><span><sup>2</sup>Tencent</span><span><sup>3</sup>Nanjing University of Science and Technology</span><span><sup>4</sup>University of Verona</span><span><sup>5</sup>The Hong Kong University of Science and Technology</span><span><sup>6</sup>Hong Kong Polytechnic University</span><span><sup>7</sup>Reykjavík University</span>
+    </p>
+    <nav class="links">
+      <a class="btn" id="paper-link" href="static/fovea3d.pdf">Paper (PDF)</a>
+      <a class="btn ghost" href="#video">Video</a>
+      <a class="btn ghost" href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band tint" style="padding-block:clamp(20px,3vw,40px)">
+  <figure class="wrap teaser" style="margin:0 auto">
+    <div class="plate scroll"><img src="static/img/teaser.webp" width="2600" height="763" alt="Fovea3D at a glance: two instructions on one scan put fine tokens on different regions; radar chart of six benchmarks; ScanRefer mIoU versus token budget."></div>
+    <figcaption>Left: instruction-steered foveation on a real scan, with fine tokens in high-relevance regions and coarse tokens elsewhere. Right: performance on six benchmarks, and ScanRefer mIoU as the token budget shrinks.</figcaption>
+  </figure>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>The instruction decides where the scene keeps detail</h2>
+      <p>3D large multimodal models compress dense point clouds into a limited number of scene tokens. Geometry- and objectness-based tokenizers allocate these tokens independently of the instruction, although different instructions require detail in different regions.</p>
+      <p>Inspired by foveal vision, we introduce Fovea3D, an instruction-conditioned scene tokenizer that preserves fine detail in relevant regions while retaining the surrounding scene as coarse context. A lightweight steering stream estimates region relevance from the instruction and frozen multiscale 3D features. This relevance guides the merging of whole superpoints along a Hilbert curve, adapting the spatial extent of scene tokens to the instruction within a fixed budget. During training, object annotations supervise both relevance prediction and the language model's attention to tokens containing the related objects, with targets computed from the superpoints grouped into each token.</p>
+      <p>Experiments on six benchmarks show that Fovea3D achieves superior performance in referring segmentation, dense captioning, and question answering. Detailed ablations validate the efficacy of our designs, demonstrating that under a fixed token budget, Fovea3D retains more instruction-relevant scene information, with gains widening as the budget shrinks.</p>
+    </div>
+    <div class="facts" aria-label="Key results">
+      <div class="fact"><b>6 of 6</b><span>benchmarks above 3D-LLaVA with the same Vicuna1.5-7B backbone</span></div>
+      <div class="fact"><b>+4.2 mIoU</b><span>on ScanRefer with only 16 scene tokens (44.6 vs 40.4 for our reproduced 3D-LLaVA)</span></div>
+      <div class="fact"><b>81.2 CIDEr</b><span>on Nr3D captioning with Qwen3.5-9B, best among the compared point-cloud 3D LMMs</span></div>
+      <div class="fact"><b>Fixed budget</b><span>the instruction moves the tokens and the token count never changes</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2>Method</h2>
+    <figure style="margin:0">
+      <div class="plate scroll"><img src="static/img/method.webp" width="2400" height="755" alt="Fovea3D architecture: steering stream, fovea token allocation, decoding, and the two grounding objectives." style="min-width:720px"></div>
+      <figcaption>(a) Inference. A steering stream reads frozen multiscale 3D features, the instruction T and an optional visual prompt V to predict superpoint relevance ψ. Relevance and coverage n/N form the allocation mass μ, and whole-superpoint Hilbert merging builds K scene tokens. The LLM generates a response or a [SEG] token for the frozen mask decoder. (b) Training. Relevance grounding aligns each stage's relevance with the target ν, and attention grounding aligns LLM attention r with token targets τ from the current partition Γ.</figcaption>
+    </figure>
+    <div class="three">
+      <div><div class="step">Steering stream</div><h3>Relevance before the LLM</h3><p>A lightweight stream follows the 3D U-Net decoder from coarse to fine. It reads the frozen features, the instruction and an optional visual prompt, and scores every superpoint.</p></div>
+      <div><div class="step">Fovea token allocation</div><h3>Whole-superpoint Hilbert merging</h3><p>Relevance plus a reserved coverage share form the allocation mass. Superpoints are merged along a Hilbert curve into exactly K tokens: small tokens where the instruction looks, large ones for the periphery.</p></div>
+      <div><div class="step">Grounding</div><h3>Learn where to look and how to use it</h3><p>Relevance grounding teaches the steering stream where detail is needed. Attention grounding teaches the language model to attend to the tokens that contain the related objects.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Six benchmarks, one model</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th></th><th></th><th class="t-seg">ScanRefer</th><th class="t-seg">Multi3DRefer</th><th class="t-cap">Scan2Cap</th><th class="t-cap">Nr3D</th><th class="t-qa">ScanQA</th><th class="t-qa">SQA3D</th></tr>
+          <tr><th>Method</th><th>LLM</th><th><span class="metric">mIoU</span></th><th><span class="metric">mIoU</span></th><th><span class="metric">CIDEr</span></th><th><span class="metric">CIDEr</span></th><th><span class="metric">CIDEr</span></th><th><span class="metric">EM</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>3D-LLaVA</td><td>Vicuna1.5-7B</td><td>43.3</td><td>42.7</td><td>78.8</td><td>70.1*</td><td>92.6</td><td>54.5</td></tr>
+          <tr><td>NDTok3D</td><td>Vicuna1.5-7B</td><td>–</td><td>46.0</td><td>79.0</td><td>–</td><td>98.6</td><td>54.4</td></tr>
+          <tr class="ours"><td>Fovea3D</td><td>Vicuna1.5-7B</td><td>48.7</td><td>52.7</td><td>79.5</td><td>74.1</td><td>96.5</td><td>54.9</td></tr>
+          <tr class="ours"><td>Fovea3D</td><td>Qwen3.5-9B</td><td class="best">49.6</td><td class="best">53.4</td><td class="best">81.6</td><td class="best">81.2</td><td class="best">99.3</td><td class="best">56.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Captioning at box IoU 0.5. ScanQA on val, SQA3D on test. *Our evaluation of the released 3D-LLaVA checkpoint. Full tables with BLEU-4, METEOR, ROUGE and task-finetuned models are in the paper.</p>
+
+    <div class="cols" style="margin-top:clamp(28px,4vw,48px);align-items:center">
+      <div>
+        <h3 style="font-size:clamp(22px,2.4vw,28px)">Fewer tokens, bigger gain</h3>
+        <p>With the same Vicuna backbone, every model loses accuracy as the budget K drops from 128 to 16 scene tokens. Fovea3D loses the least: its lead over 3D-LLaVA grows from +1.7 mIoU at 128 tokens to +4.2 at 16.</p>
+        <p>The control without allocation keeps attention grounding but selects the top-K tokens by objectness, as 3D-LLaVA does. It stays close to 3D-LLaVA at every budget, so the gain at small budgets comes from letting the instruction place the tokens.</p>
+        <p class="note">ScanRefer mIoU, Vicuna1.5-7B. 3D-LLaVA reproduced by us.</p>
+      </div>
+      <div class="chartbox" id="budget" role="img" aria-label="ScanRefer mIoU versus token budget for Fovea3D, Fovea3D without allocation, and 3D-LLaVA"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2>Detail where the instruction points</h2>
+    <div class="pair">
+      <figure style="margin:0">
+        <div class="plate"><img src="static/img/qualitative.webp" width="1506" height="1718" alt="Qualitative results on six benchmarks in a bedroom and an office scan."></div>
+        <figcaption>Qualitative results on six benchmarks. Blue dots mark captioning prompts and purple dots QA objects. Masks: green by Fovea3D, orange by 3D-LLaVA.</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <div class="plate"><img src="static/img/allocation.webp" width="1504" height="1731" alt="Two descriptions of one scene: Fovea3D concentrates tokens on the described object while 3D-LLaVA keeps fixed tokens."></div>
+        <figcaption>One scene, two descriptions. Fovea3D moves its 128 tokens onto the described object, while 3D-LLaVA keeps fixed tokens and misses both. Below: without the grounding losses, relevance and attention do not find the target.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="video">
+  <div class="wrap">
+    <h2>Video</h2>
+    <video controls preload="metadata" poster="static/img/video_poster.jpg" playsinline>
+      <source src="static/video/fovea3d.mp4" type="video/mp4">
+    </video>
+    <p class="note">A five-minute walkthrough of the method, with subtitles.</p>
+  </div>
+</section>
+
+<section class="band tint" id="bibtex">
+  <div class="wrap">
+    <div class="bibhead"><h2>BibTeX</h2><button class="btn ghost" id="copy" type="button">Copy</button></div>
+<pre id="bib">@article{mei2026fovea3d,
+  title   = {{Fovea3D}: Where to spend scene tokens in {3D} large multimodal models},
+  author  = {Mei, Guofeng and Xiao, Qinfeng and Qu, Wentao and Ruan, Zanxi and Jiang, Chenhan
+             and Yang, Bo and Yick, Kit-lun and Cristani, Marco and Wang, Yiming and Poiesi, Fabio},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap">Fovea3D builds on the 3D modules of 3D-LLaVA. Scenes from ScanNet.</div>
+</footer>
+
+<script>
+{
+  const box = document.getElementById('budget');
+  const K = [16, 32, 64, 100, 128];
+  const series = [
+    {name: '3D-LLaVA', v: [40.4, 44.6, 46.6, 46.9, 47.0], c: 'var(--soft)', w: 2, dash: '5 4'},
+    {name: 'w/o allocation', v: [39.8, 45.0, 47.2, 47.5, 47.6], c: 'var(--qwen)', w: 2, dash: ''},
+    {name: 'Fovea3D', v: [44.6, 46.6, 48.0, 48.4, 48.7], c: 'var(--acc)', w: 3.5, dash: ''}
+  ];
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight, narrow = W < 520;
+    const m = {l: 40, r: narrow ? 96 : 118, t: 18, b: 46};
+    const lx = k => Math.log2(k), x0 = lx(16), x1 = lx(128);
+    const X = k => m.l + (lx(k) - x0) / (x1 - x0) * (W - m.l - m.r);
+    const Y = v => m.t + (50 - v) / (50 - 39) * (H - m.t - m.b);
+    let s = '';
+    for (let v = 40; v <= 50; v += 2) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    K.forEach(k => { if (!(narrow && k === 100)) s += `<text x="${X(k)}" y="${H - m.b + 20}" text-anchor="middle">${k}</text>`; });
+    s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">scene tokens K</text>`;
+    const f = series[2].v, b = series[0].v;
+    s += `<line x1="${X(16) + 10}" x2="${X(16) + 10}" y1="${Y(f[0])}" y2="${Y(b[0])}" stroke="var(--acc)" stroke-width="1.5"/><text x="${X(16) + 16}" y="${(Y(f[0]) + Y(b[0])) / 2 + 5}" style="fill:var(--acc);font-weight:600">+4.2</text>`;
+    series.forEach(d => {
+      const pts = d.v.map((v, i) => `${X(K[i])},${Y(v)}`).join(' ');
+      s += `<polyline points="${pts}" fill="none" stroke="${d.c}" stroke-width="${d.w}" stroke-dasharray="${d.dash}" stroke-linejoin="round"/>`;
+      s += d.v.map((v, i) => `<circle cx="${X(K[i])}" cy="${Y(v)}" r="${d.w > 3 ? 4.5 : 3.2}" fill="${d.c}"/>`).join('');
+    });
+    const ends = series.map(d => ({d, y: Y(d.v[4])})).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
+    ends.forEach(e => { s += `<text x="${W - m.r + 10}" y="${e.y + 4}" style="fill:${e.d.c};font-weight:${e.d.w > 3 ? 600 : 500}">${e.d.name}</text>`; });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  };
+  const budgetObserver = new ResizeObserver(draw);
+  budgetObserver.observe(box);
+  const btn = document.getElementById('copy');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('bib').textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select the text to copy'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+}
+</script>
+</body>
+</html>
