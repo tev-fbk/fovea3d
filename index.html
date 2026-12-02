@@ -133,15 +133,29 @@ tbody tr:last-child td{border-bottom:0}
 .pair h3{margin-bottom:12px}
 .viewer{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
 .viewer-controls{display:flex;flex-wrap:wrap;gap:14px 22px;padding:20px;margin:0;border:0;align-items:end}
-.viewer-controls label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;flex:1 1 240px}
-.viewer-controls select{width:100%;font:inherit;font-weight:400;font-size:16px;padding:10px 12px;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.viewer-controls fieldset{margin:0;padding:0;border:0}
+.viewer-scenes{flex:1 1 540px}
+.viewer-scenes legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:600}
+.viewer-scenes>div{display:flex;flex-wrap:wrap;gap:8px}
+.viewer-scenes button{font:500 14px Inter,sans-serif;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.viewer-scenes button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--bg));color:var(--acc)}
+.viewer-scenes button:hover{border-color:var(--acc)}
+.viewer-mode{flex:1 1 250px;max-width:340px}
+.viewer-controls label{position:relative;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.viewer-mode label::after{content:"";position:absolute;right:17px;bottom:19px;width:7px;height:7px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);pointer-events:none}
+.viewer-controls select{appearance:none;width:100%;font:inherit;font-weight:400;font-size:16px;padding:10px 38px 10px 12px;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 .viewer-request{padding:0 20px 18px;font-size:17px;margin:0}
-.viewer-stage{position:relative;height:520px;background:#17151f;color:#f5f2fb;isolation:isolate}
+.viewer-stage{position:relative;height:520px;background:#f7f8fb;color:#18152a;isolation:isolate}
+.viewer-preview{position:absolute;inset:0}
+.viewer-preview picture,.viewer-preview img{display:block;width:100%;height:100%}
+.viewer-preview img{object-fit:cover}
+.viewer-preview-label{position:absolute;top:18px;left:20px;font-size:14px;color:#5b566e;background:#ffffffed;border:1px solid #e6e2ef;border-radius:999px;padding:6px 12px}
 .viewer-stage canvas{display:block;width:100%;height:100%;touch-action:none}
-.viewer-stage canvas:focus-visible{outline:3px solid #ff79a3;outline-offset:-4px}
-.viewer-gate{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:12px}
-.viewer-gate p{max-width:500px;margin:0}
-.viewer-gate .btn{justify-self:center;background:#ff79a3;color:#17151f}
+.viewer-stage canvas:focus-visible{outline:3px solid #c93366;outline-offset:-4px}
+.viewer-gate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 18px;padding:16px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.viewer-gate p{max-width:600px;margin:0;font-size:14px;color:var(--soft)}
+.viewer-gate .btn{flex:none;background:#c93366;color:#fff}
+.viewer-stage.is-ready .viewer-preview,.viewer.is-ready .viewer-gate,.viewer:not(.is-ready) .viewer-tools{display:none}
 .viewer-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);margin:0;border-inline:0;border-top:0}
 .viewer-tools button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;min-height:44px;padding:8px 12px;cursor:pointer}
 .viewer-tools button:hover{border-color:var(--acc);color:var(--acc)}
@@ -156,8 +170,9 @@ tbody tr:last-child td{border-bottom:0}
 .viewer-scores span{max-width:100%}
 .viewer-info .note{margin-top:8px}
 .viewer :disabled{cursor:default;opacity:.65}
-.viewer-error{color:#ffb5ce}
-@media(max-width:600px){.viewer-stage{height:380px}.viewer-controls{padding:16px;gap:12px}.viewer-tools{padding:12px;gap:8px}.viewer-request{padding-inline:16px}.viewer-info{padding:16px}}
+.viewer fieldset:disabled{opacity:1}
+.viewer :is(button,select,input):focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:600px){.viewer-stage{height:380px}.viewer-controls{padding:16px;gap:16px}.viewer-mode{max-width:none}.viewer-scenes button{padding:9px 12px}.viewer-tools{padding:12px;gap:8px}.viewer-request{padding-inline:16px}.viewer-info{padding:16px}.viewer-gate{text-align:center}.viewer-preview-label{left:12px;top:12px}}
 .video{max-width:1000px;margin:0 auto}
 video{display:block;width:100%;height:auto;border-radius:14px;background:#0c0b12}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;margin:0}
@@ -366,17 +381,32 @@ footer p{margin:10px 0 0}
     <h2>Explore the results in 3D</h2>
     <p class="lead">Navigate two real scans and three saved segmentation examples. Switch between Fovea3D, 3D-LLaVA and the annotated reference mask while keeping the same viewpoint. These are saved predictions, not a live model.</p>
     <div class="viewer" id="pointcloud-viewer">
-      <fieldset class="viewer-controls" disabled>
-        <label>Example<select id="scene-choice"><option>Office · chairs beside the desk</option></select></label>
-        <label>Show<select id="mask-choice"><option value="qwen">Fovea3D · Qwen3.5-9B</option><option value="vicuna">Fovea3D · Vicuna1.5-7B</option><option value="baseline">3D-LLaVA · Vicuna1.5-7B</option><option value="reference">Annotated reference</option><option value="rgb">Original scan colours</option></select></label>
-      </fieldset>
+      <div class="viewer-controls">
+        <fieldset class="viewer-scenes" disabled>
+          <legend>Example</legend>
+          <div id="scene-choices">
+            <button type="button" data-example="0" aria-pressed="true">Office · desk chairs</button>
+            <button type="button" data-example="1" aria-pressed="false">Office · facing chairs</button>
+            <button type="button" data-example="2" aria-pressed="false">Bedroom · TV</button>
+          </div>
+        </fieldset>
+        <fieldset class="viewer-mode" disabled>
+          <label>Show<select id="mask-choice"><option value="qwen">Fovea3D · Qwen3.5-9B</option><option value="vicuna">Fovea3D · Vicuna1.5-7B</option><option value="baseline">3D-LLaVA · Vicuna1.5-7B</option><option value="reference">Annotated reference</option><option value="rgb">Original scan colours</option></select></label>
+        </fieldset>
+      </div>
       <p class="viewer-request" id="viewer-request">“The black chair with wheels is located beside the desk.”</p>
       <div class="viewer-stage" id="viewer-stage">
-        <div class="viewer-gate" id="viewer-gate">
-          <p>Rotate the room, inspect object boundaries, and compare the models' masks with the reference.</p>
-          <button class="btn" id="viewer-load" type="button">Load interactive scene</button>
-          <p id="viewer-load-status" role="status">Loads the viewer and selected scan when opened.</p>
+        <div class="viewer-preview" id="viewer-preview">
+          <picture>
+            <source media="(max-width:600px)" srcset="static/img/viewer/office-chairs-mobile.jpg">
+            <img src="static/img/viewer/office-chairs.jpg" width="2356" height="1040" loading="lazy" alt="Default result: Fovea3D highlights the two chairs beside the office desk in pink, with the scanned room visible on a light background.">
+          </picture>
+          <span class="viewer-preview-label">Office · Fovea3D result preview</span>
         </div>
+      </div>
+      <div class="viewer-gate" id="viewer-gate">
+        <button class="btn" id="viewer-load" type="button">Explore in 3D</button>
+        <p id="viewer-load-status" role="status">Preview shown. The interactive scene opens as you reach it.</p>
       </div>
       <fieldset class="viewer-tools" disabled>
         <button type="button" id="viewer-reset">Reset view</button><button type="button" id="viewer-focus">Focus target</button>
@@ -386,11 +416,11 @@ footer p{margin:10px 0 0}
         <label class="cutaway" for="viewer-height">Cutaway height<input type="range" id="viewer-height" min="0.3" max="3" step="0.05" value="2"><output id="viewer-height-value" for="viewer-height">2 m</output></label>
       </fieldset>
       <div class="viewer-info">
-        <p id="viewer-status" role="status">Choose “Load interactive scene” to begin. The annotated reference identifies the object or objects requested by the description.</p>
-        <p class="viewer-scores" id="viewer-scores"></p>
+        <p id="viewer-status" role="status">Default result: Fovea3D · Qwen3.5-9B. Pink points mark the two predicted chairs beside the desk.</p>
+        <p class="viewer-scores" id="viewer-scores"><span>Fovea3D · Qwen3.5-9B: IoU 0.893</span><span>Fovea3D · Vicuna1.5-7B: IoU 0.615</span><span>3D-LLaVA · Vicuna1.5-7B: IoU 0.557</span></p>
         <p class="note" id="viewer-help"><strong>Navigate:</strong> drag to rotate, scroll or pinch to zoom, and right-drag or move two fingers to pan. With the canvas focused, arrow keys pan; Shift + arrow keys rotate. The buttons also rotate and zoom. Lower the cutaway height to reveal objects behind upper walls; raise it fully to see the complete scan.</p>
         <p class="note">Highlighted points belong to the selected mask; original colours remain visible in the surrounding scene. “Focus target” centres the annotated object(s). IoU here is the overlap of a saved prediction with the reference on all original scan points, on a 0–1 scale; it is an individual example score, not a benchmark average. Compare the two Vicuna variants to hold the language model fixed. Scans from <a href="#ref-scannet">ScanNet [4]</a>.</p>
-        <noscript><p>The interactive viewer needs JavaScript. The figures below show the saved results.</p></noscript>
+        <noscript><style>.viewer-gate{display:none}</style><p>The preview above shows the default result. Enable JavaScript to rotate the scene and compare masks.</p></noscript>
       </div>
     </div>
   </div>
@@ -493,19 +523,42 @@ footer p{margin:10px 0 0}
 </script>
 <script type="module">
 const loadViewer = document.getElementById('viewer-load');
-loadViewer.addEventListener('click', async () => {
+const viewerStage = document.getElementById('viewer-stage');
+const viewerLoadStatus = document.getElementById('viewer-load-status');
+let viewerLoading = false;
+let viewerReady = false;
+let viewerAttempt = 0;
+let viewerObserver;
+async function openViewer(focus = false) {
+  if (viewerLoading || viewerReady) return;
+  viewerLoading = true;
+  viewerObserver?.disconnect();
   loadViewer.disabled = true;
-  document.getElementById('viewer-load-status').textContent = 'Loading the 3D viewer…';
+  loadViewer.textContent = 'Opening 3D…';
+  viewerStage.setAttribute('aria-busy', 'true');
+  viewerLoadStatus.textContent = 'Opening the interactive scene. The result preview stays visible while it loads.';
   try {
-    const {initViewer} = await import('./static/js/viewer.js');
-    await initViewer();
+    const {initViewer} = await import(`./static/js/viewer.js?v=light-preview-${++viewerAttempt}`);
+    await initViewer({focus});
+    viewerReady = true;
   } catch (error) {
-    document.getElementById('viewer-load-status').textContent = 'The viewer could not load. Check your connection and WebGL support, then retry. The static examples remain available below.';
+    viewerLoadStatus.textContent = '3D is unavailable. The default result remains visible; you can retry to enable navigation.';
+    document.getElementById('viewer-status').textContent = 'Result preview: Fovea3D · Qwen3.5-9B. Pink points mark the two predicted chairs beside the desk.';
     loadViewer.disabled = false;
-    loadViewer.textContent = 'Retry loading scene';
+    loadViewer.textContent = 'Retry 3D';
     console.error(error);
+  } finally {
+    viewerLoading = false;
+    viewerStage.setAttribute('aria-busy', 'false');
   }
-});
+}
+loadViewer.addEventListener('click', () => openViewer(true));
+if ('IntersectionObserver' in window) {
+  viewerObserver = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) openViewer();
+  }, {rootMargin: '180px'});
+  viewerObserver.observe(viewerStage);
+}
 </script>
 </body>
 </html>

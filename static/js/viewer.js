@@ -4,22 +4,28 @@ import {OrbitControls} from '../vendor/three/OrbitControls.js';
 const assetRoot = new URL('../pointclouds/', import.meta.url);
 const byId = id => document.getElementById(id);
 const labels = {qwen: 'Fovea3D · Qwen3.5-9B', vicuna: 'Fovea3D · Vicuna1.5-7B', baseline: '3D-LLaVA · Vicuna1.5-7B', reference: 'Annotated reference', rgb: 'Original scan colours'};
-const colours = {qwen: '#ff6999', vicuna: '#ff6999', baseline: '#ffad57', reference: '#65e2ad'};
+const colours = {qwen: '#d72f68', vicuna: '#d72f68', baseline: '#c97516', reference: '#188c65'};
 
 async function fetchFile(name, json = false) {
-  const response = await fetch(new URL(name, assetRoot));
-  if (!response.ok) throw new Error(`Could not load ${name}: ${response.status}`);
-  return json ? response.json() : response.arrayBuffer();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(new URL(name, assetRoot), {signal: controller.signal});
+    if (!response.ok) throw new Error(`Could not load ${name}: ${response.status}`);
+    return await (json ? response.json() : response.arrayBuffer());
+  } finally { clearTimeout(timeout); }
 }
 
-export async function initViewer() {
+export async function initViewer({focus = false} = {}) {
   const manifest = await fetchFile('manifest.json', true);
   const stage = byId('viewer-stage');
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
-  renderer.setClearColor('#17151f');
+  renderer.setClearColor('#f7f8fb');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.localClippingEnabled = true;
   const canvas = renderer.domElement;
+  // Keep the real result preview visible until the first 3D frame is ready.
+  canvas.style.visibility = 'hidden';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'Interactive 3D point cloud. Drag to rotate and scroll to zoom.');
@@ -87,8 +93,9 @@ export async function initViewer() {
         values.setXYZ(i, highlight.r, highlight.g, highlight.b);
         targetIndices.push(i);
       } else {
-        const dim = mode === 'rgb' ? 1 : 0.45;
-        values.setXYZ(i, originalColours[i * 3] * dim, originalColours[i * 3 + 1] * dim, originalColours[i * 3 + 2] * dim);
+        // Lift the context toward the light canvas without obscuring its colours.
+        const mix = mode === 'rgb' ? 0 : 0.18;
+        values.setXYZ(i, originalColours[i * 3] * (1 - mix) + mix, originalColours[i * 3 + 1] * (1 - mix) + mix, originalColours[i * 3 + 2] * (1 - mix) + mix);
       }
     }
     values.needsUpdate = true;
@@ -150,24 +157,21 @@ export async function initViewer() {
         setHeight();
         frame();
       }
+      document.querySelectorAll('#scene-choices button').forEach(button => {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.example) === index));
+      });
       paint();
     } catch (error) {
       if (id !== requestId) return;
       byId('viewer-status').textContent = 'This example could not load. Select another example or try this one again.';
       if (!active) throw error;
-      // Keep the selector consistent with the previously loaded view.
-      byId('scene-choice').value = String(manifest.examples.indexOf(active));
       console.error(error);
     }
   }
 
-  const options = manifest.examples.map((example, index) => {
-    const option = document.createElement('option');
-    option.value = index;
-    option.textContent = example.label;
-    return option;
+  document.querySelectorAll('#scene-choices button').forEach(button => {
+    button.title = manifest.examples[Number(button.dataset.example)].label;
   });
-  byId('scene-choice').replaceChildren(...options);
   stage.append(canvas);
   resize();
   try { await selectExample(0); }
@@ -175,10 +179,14 @@ export async function initViewer() {
     controls.dispose(); material.dispose(); renderer.dispose(); canvas.remove();
     throw error;
   }
-  byId('viewer-gate').remove();
+  canvas.style.visibility = '';
+  stage.classList.add('is-ready');
+  byId('pointcloud-viewer').classList.add('is-ready');
   observer.observe(stage);
   document.querySelectorAll('#pointcloud-viewer fieldset').forEach(fieldset => { fieldset.disabled = false; });
-  byId('scene-choice').addEventListener('change', event => selectExample(Number(event.target.value)));
+  document.querySelectorAll('#scene-choices button').forEach(button => {
+    button.addEventListener('click', () => selectExample(Number(button.dataset.example)));
+  });
   byId('mask-choice').addEventListener('change', paint);
   byId('viewer-context').addEventListener('change', paint);
   byId('viewer-height').addEventListener('input', setHeight);
@@ -203,5 +211,5 @@ export async function initViewer() {
     event.preventDefault();
     byId('viewer-status').textContent = 'The 3D graphics connection was interrupted. Reload the page to reopen the viewer; static examples are below.';
   });
-  canvas.focus({preventScroll: true});
+  if (focus) canvas.focus({preventScroll: true});
 }
