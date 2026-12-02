@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "scenes": {
+    "scene0427_00": {
+      "file": "scene0427_00.bin",
+      "count": 74074,
+      "height": 1.3632,
+      "bounds": [
+        [
+          -1.3252297639846802,
+          0.0,
+          -1.788371205329895
+        ],
+        [
+          1.3252297639846802,
+          1.3631716966629028,
+          1.788371205329895
+        ]
+      ],
+      "source_sha256": "abce3c8d7fbbcb1fa8fbda4c424345b52b5de6f19b7ce8b4212b113a0599b160",
+      "file_sha256": "c13f9e5f96e0c7f8cd5768713d48f1e58f90702745f04fe837f8c2e301879c32"
+    },
+    "scene0389_00": {
+      "file": "scene0389_00.bin",
+      "count": 201003,
+      "height": 2.9602,
+      "bounds": [
+        [
+          -2.238867998123169,
+          0.0,
+          -3.1905057430267334
+        ],
+        [
+          2.238867998123169,
+          2.9602389335632324,
+          3.1905057430267334
+        ]
+      ],
+      "source_sha256": "9134c41f7b45fade56e310867ce68556e38590be6f7efd6fad3c7da8e2de4074",
+      "file_sha256": "ad42caba8ea0a23ead2259c884dbc54bd0e50faf5ca7123d141bbc0c8221755e"
+    }
+  },
+  "examples": [
+    {
+      "id": "multi3drefer_5587",
+      "scene": "scene0427_00",
+      "label": "Office \u00b7 chairs beside the desk",
+      "benchmark": "Multi3DRefer",
+      "instruction": "the black chair with wheels is located beside the desk.",
+      "masks": "scene0427_00_multi3drefer_5587.bin",
+      "scores": {
+        "vicuna": 0.6149420200053112,
+        "qwen": 0.8930957683741648,
+        "baseline": 0.5570970328789094
+      },
+      "source_masks_sha256": "3df477d5be4795dee8ecd800e1c101042af0f553f44d83756e1c31e2d8426849",
+      "mask_bits": {
+        "reference": 1,
+        "vicuna": 2,
+        "qwen": 4,
+        "baseline": 8
+      }
+    },
+    {
+      "id": "multi3drefer_7222",
+      "scene": "scene0427_00",
+      "label": "Office \u00b7 chairs facing each other",
+      "benchmark": "Multi3DRefer",
+      "instruction": "a black chair is facing another chair.",
+      "masks": "scene0427_00_multi3drefer_7222.bin",
+      "scores": {
+        "vicuna": 0.9322612779279921,
+        "qwen": 0.9251176722293539,
+        "baseline": 0.9152833428734974
+      },
+      "source_masks_sha256": "3df477d5be4795dee8ecd800e1c101042af0f553f44d83756e1c31e2d8426849",
+      "mask_bits": {
+        "reference": 1,
+        "vicuna": 2,
+        "qwen": 4,
+        "baseline": 8
+      }
+    },
+    {
+      "id": "scanrefer_4007",
+      "scene": "scene0389_00",
+      "label": "Bedroom \u00b7 TV on a stand",
+      "benchmark": "ScanRefer",
+      "instruction": "this is a black and off tv set atop a brown stand. it is in contact with a wall behind it and is facing the viewer, only slightly to the right.",
+      "masks": "scene0389_00_scanrefer_4007.bin",
+      "scores": {
+        "vicuna": 0.971093044263776,
+        "qwen": 1.0,
+        "baseline": 0.971093044263776
+      },
+      "source_masks_sha256": "8cf2d1cd22d1c7637dbaf352a6d2e30efb420b09535afccf39f72ccc31183523",
+      "mask_bits": {
+        "reference": 1,
+        "vicuna": 2,
+        "qwen": 4,
+        "baseline": 8
+      }
+    }
+  ]
+}
