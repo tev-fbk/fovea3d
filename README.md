@@ -1,6 +1,6 @@
 # Fovea3D: Where to spend scene tokens in 3D large multimodal models
 
-Project page: https://gfmei.github.io/fovea3d/
+Project page: https://tev-fbk.github.io/fovea3d/
 
 Guofeng Mei, Qinfeng Xiao, Wentao Qu, Zanxi Ruan, Chenhan Jiang, Bo Yang, Kit-lun Yick, Marco Cristani, Yiming Wang, Fabio Poiesi
 
