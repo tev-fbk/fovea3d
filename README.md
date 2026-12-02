@@ -33,9 +33,7 @@ After changing the default scene, camera or colours, regenerate both preview siz
 ```bibtex
 @article{mei2026fovea3d,
   title   = {{Fovea3D}: Where to spend scene tokens in {3D} large multimodal models},
-  author  = {Mei, Guofeng and Xiao, Qinfeng and Qu, Wentao and Ruan, Zanxi
-             and Jiang, Chenhan and Yang, Bo and Yick, Kit-lun
-             and Cristani, Marco and Wang, Yiming and Poiesi, Fabio},
+  author  = {Mei, Guofeng and Xiao, Qinfeng and Qu, Wentao and Ruan, Zanxi and Jiang, Chenhan and Yang, Bo and Yick, Kit-lun and Cristani, Marco and Wang, Yiming and Poiesi, Fabio},
   journal = {arXiv preprint},
   year    = {2026}
 }
